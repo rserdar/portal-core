@@ -529,8 +529,12 @@ import {
                   <ShieldOff size={13} />
                   Aktife Al
                 </button>
+                <button type="button" id="cert-mark-delete" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-rose-500/20 bg-rose-500/5 text-rose-400 hover:bg-rose-500/15 text-[11px] font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                  <Trash2 size={13} />
+                  Sil
+                </button>
               </div>
-              <p class="text-[11px] text-muted leading-relaxed">Seçili kayıtlar için durum güncellemesi ve toplu belge üretimi burada yönetilir.</p>
+              <p class="text-[11px] text-muted leading-relaxed">Seçili kayıtlar için durum güncellemesi, toplu belge üretimi ve silme işlemleri burada yönetilir.</p>
             </div>
           </div>
         </div>
@@ -1024,6 +1028,7 @@ import {
       'cert-generate-selected',
       'cert-mark-passive',
       'cert-mark-active',
+      'cert-mark-delete',
     ].forEach((id) => {
       const btn = document.getElementById(id) as HTMLButtonElement | null;
       if (btn) btn.disabled = !hasSelection;
@@ -1138,7 +1143,7 @@ import {
     try {
       const res = await api.updateSurveillance(Array.from(selectedCertIds), status, firmaId);
       if (!res?.success) {
-        toast.error(res?.error || res?.message || 'Gözetim durumu güncellenemedi.');
+        toast.error(res?.error || (res as any)?.message || 'Gözetim durumu güncellenemedi.');
         return;
       }
       const count = res.data?.updatedCount ?? selectedCertIds.size;
@@ -1147,6 +1152,33 @@ import {
       await refreshCertificates();
     } catch (err: any) {
       toast.error(err?.message || 'Beklenmedik bir hata oluştu.');
+    } finally {
+      refreshCertActionButtons();
+    }
+  }
+
+  async function deleteSelectedCertificates() {
+    if (selectedCertIds.size === 0) return;
+    if (!confirm(`${selectedCertIds.size} adet sertifika kaydını silmek istediğinizden emin misiniz?`)) return;
+
+    const button = document.getElementById('cert-mark-delete') as HTMLButtonElement | null;
+    if (button) button.disabled = true;
+
+    try {
+      const ids = Array.from(selectedCertIds);
+      toast.info(`${ids.length} sertifika siliniyor...`);
+      
+      let success = 0;
+      for (const id of ids) {
+        const res = await api.deleteCertificate(id);
+        if (res?.success) success++;
+      }
+
+      toast.success(`${success} sertifika başarıyla silindi.`);
+      selectedCertIds.clear();
+      await refreshCertificates();
+    } catch (err: any) {
+      toast.error(err?.message || 'Sertifika silinirken bir hata oluştu.');
     } finally {
       refreshCertActionButtons();
     }
@@ -1350,6 +1382,7 @@ import {
     addSafeEv('cert-generate-selected', 'click', () => void generateSelectedCertificates());
     addSafeEv('cert-mark-passive', 'click', () => void updateSelectedSurveillance('TRUE'));
     addSafeEv('cert-mark-active', 'click', () => void updateSelectedSurveillance('FALSE'));
+    addSafeEv('cert-mark-delete', 'click', () => void deleteSelectedCertificates());
 
     syncCertProductionToggleUI();
   }
