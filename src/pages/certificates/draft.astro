@@ -291,8 +291,8 @@ const standardsReference = (await getEntry('reference', 'standards'))?.data.item
 
     const standardInfo = standardRes.data as Record<string, any>;
     const tempId = payload.lang === 'EN'
-      ? pickObjectValue(standardInfo, ['Themeid', 'ThemeID', 'themeid', 'EN Tema', 'İngilizce Tema ID'])
-      : pickObjectValue(standardInfo, ['Temaid', 'TemaID', 'temaid', 'TR Tema', 'Türkçe Tema ID']);
+      ? pickObjectValue(standardInfo, ['tema_id_en', 'Themeid', 'ThemeID', 'themeid', 'EN Tema', 'İngilizce Tema ID'])
+      : pickObjectValue(standardInfo, ['tema_id_tr', 'Temaid', 'TemaID', 'temaid', 'TR Tema', 'Türkçe Tema ID']);
 
     if (!tempId) {
       toast.error('Seçilen standart için tema ID bulunamadı.');
