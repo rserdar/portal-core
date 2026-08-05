@@ -169,7 +169,7 @@ export default {
 
     const getCertificateId = (record) => {
       if (Array.isArray(record)) return String(record[0] ?? "").trim();
-      const val = findValueCaseInsensitive(record, ["ID", "certId", "CertNo", "Sertifika No", "Belge No", "sno", "sertifikano"]);
+      const val = findValueCaseInsensitive(record, ["id", "ID", "certId", "Certificate ID", "certificateId", "sertifikaId"]);
       return val ? String(val).trim() : null;
     };
 
