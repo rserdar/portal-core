@@ -2534,9 +2534,12 @@ export default {
       },
       addCertificate: async (p, ctx, env) => {
         const canonical = await ensureCertificateLinks(createCanonicalCertificate(p?.certInfo || {}));
+        const maxRow = await env.DB_D1.prepare(`SELECT COALESCE(MAX(id), 0) AS maxId FROM certificates WHERE id < 100000`).first();
+        const nextId = (parseInt(maxRow?.maxId) || 0) + 1;
+
         // Step 1: D1 First
-        const dbRes = await upsertCertificateD1(canonical, null).run();
-        const newId = dbRes.meta.last_row_id;
+        await upsertCertificateD1(canonical, nextId).run();
+        const newId = nextId;
 
         // Step 2: Background Sync
         const syncParams = { ...p, id: newId, certInfo: createCertificateBackupPayload(canonical, { id: newId }) };
