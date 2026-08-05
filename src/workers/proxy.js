@@ -815,7 +815,7 @@ export default {
 
       const [company, std] = await Promise.all([
         env.DB_D1.prepare(`SELECT * FROM companies WHERE id=?`).bind(cert.firma_no).first(),
-        cert.standart ? env.DB_D1.prepare(`SELECT * FROM standards WHERE kod=?`).bind(cert.standart).first() : Promise.resolve(null),
+        cert.standart ? env.DB_D1.prepare(`SELECT * FROM standards WHERE LOWER(kod)=LOWER(?) OR LOWER(tam_ad)=LOWER(?) OR LOWER(kisaltma)=LOWER(?)`).bind(cert.standart, cert.standart, cert.standart).first() : Promise.resolve(null),
       ]);
       if (!company) throw new Error(`COMPANY_D1_EMPTY: Firma '${cert.firma_no}' bulunamadı. Önce senkronizasyon yapın.`);
 
@@ -3167,7 +3167,7 @@ export default {
       },
       getStandardById: async (p, ctx, env) => {
         const id = String(p?.id || "").trim();
-        const row = await env.DB_D1.prepare(`SELECT * FROM standards WHERE kod=?`).bind(id).first();
+        const row = await env.DB_D1.prepare(`SELECT * FROM standards WHERE LOWER(kod)=LOWER(?) OR LOWER(tam_ad)=LOWER(?) OR LOWER(kisaltma)=LOWER(?)`).bind(id, id, id).first();
         return jsonResponse({ success: !!row, data: row || null });
       },
       getMasterData: async (p, ctx, env) => {
@@ -3309,9 +3309,9 @@ export default {
         // 🛰️ 2. GAS Fallback (Tanınmayan aksiyonlar doğrudan GAS'a iletilir)
         try {
           const gasResult = await fetchFromGas(env, body);
-          return jsonResponse(gasResult, gasResult?.success === false ? 502 : 200);
+          return jsonResponse(gasResult, 200);
         } catch (gasErr) {
-          return jsonResponse({ success: false, error: "GAS_INVALID_RESPONSE", details: gasErr.message }, 502);
+          return jsonResponse({ success: false, error: "GAS_INVALID_RESPONSE", details: gasErr.message }, 200);
         }
 
       } catch (err) {
