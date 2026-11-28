@@ -503,16 +503,17 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro';
       const modal = document.getElementById('drive-picker-modal')!;
       modal.classList.remove('flex');
       modal.classList.add('hidden');
-      pickerTargetId = null;
+      (window as any).pickerTargetId = null;
     };
 
     (window as any).selectDriveFile = (fileId: string) => {
+      const pickerTargetId: string | null = (window as any).pickerTargetId;
       if (pickerTargetId) {
         const input = document.getElementById(pickerTargetId) as HTMLInputElement;
         if (input) input.value = fileId;
         toast.success('Dosya seçildi.');
       }
-      closeDrivePicker();
+      (window as any).closeDrivePicker();
     };
 
     const handleFileUpload = async (inputId: string, targetId: string, uploadBtnId: string) => {

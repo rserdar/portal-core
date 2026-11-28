@@ -207,10 +207,10 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro';
     }
 
     // Store
-    const unsubCompanies = $companies.subscribe(companies => { if (companies.length > 0) renderCompany(companies); });
+    const unsubCompanies = $companies.subscribe(companies => { if (companies.length > 0) renderCompany([...companies]); });
     registerCleanup(unsubCompanies);
 
-    const unsubTests = $tests.subscribe(tests => { if (tests.length > 0) renderTestList(tests); });
+    const unsubTests = $tests.subscribe(tests => { if (tests.length > 0) renderTestList([...tests]); });
     registerCleanup(unsubTests);
 
     // Üretim

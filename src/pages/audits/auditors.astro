@@ -258,7 +258,7 @@ import FilterBar from "../../components/FilterBar.astro";
           ...audit,
           _logRole: isLead ? "Baş Denetçi" : "Denetçi",
           _logDate: isA2 ? pickValue(audit, ["a2_baslangic"], "-") : pickValue(audit, ["a1_baslangic"], "-"),
-          _logManday: (isA1 ? Number(pickValue(audit, ["a1_manday"], 0)) : 0) + (isA2 ? Number(pickValue(audit, ["a2_manday"], 0)) : 0),
+          _logManday: (isA1 ? Number(pickValue(audit, ["a1_manday"], "0")) : 0) + (isA2 ? Number(pickValue(audit, ["a2_manday"], "0")) : 0),
           _logTeam: uniqueTeam
         };
       });
@@ -278,7 +278,7 @@ import FilterBar from "../../components/FilterBar.astro";
         return acc;
       }, {} as Record<string, number>);
 
-      const topStd = Object.entries(stdCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "-";
+      const topStd = (Object.entries(stdCounts) as [string, number][]).sort((a, b) => b[1] - a[1])[0]?.[0] || "-";
       if (statTopStandard) statTopStandard.textContent = topStd;
 
       // Update Standard Filter

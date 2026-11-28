@@ -1492,37 +1492,6 @@ const defaultCertificationBody = String(
       renderStandards();
     }
 
-    async function applyClassificationSuggestion(
-      suggestion: UiClassificationSuggestion,
-      options: { autoTranslate?: boolean } = { autoTranslate: true },
-    ) {
-      if (els.kod && suggestion.nace) {
-        els.kod.value = suggestion.nace;
-      }
-
-      const kapsamText = buildKapsamText(suggestion.kapsamLines);
-      if (els.kapsam && kapsamText) {
-        els.kapsam.value = kapsamText;
-      }
-
-      if (els.scope) {
-        if (options.autoTranslate && kapsamText) {
-          const res = await api.translate(kapsamText, true);
-          if (res.success) {
-            els.scope.value = String(res.data || "");
-          }
-        } else if (suggestion.scopeDraft) {
-          els.scope.value = suggestion.scopeDraft;
-        }
-      }
-
-      toast.success("Sınıflandırma başarıyla form alanlarına uygulandı.");
-    }
-
-    function clearClassificationPreview() {
-      activeClassificationSuggestionIndex = -1;
-    }
-
     function ensureClassificationReferences() {
       if (eaOptions.length === 0) {
         eaOptions = parseReferenceScript<EaReferenceItem>("cert-ea-reference");
@@ -2924,7 +2893,7 @@ const defaultCertificationBody = String(
               { duration: 2500 },
             );
             setTimeout(() => {
-              window.location.href = `/company?id=${encodeURIComponent(companyContext.firmaId)}`;
+              window.location.href = `/company?id=${encodeURIComponent(companyContext?.firmaId || "")}`;
             }, 1400);
             return;
           }

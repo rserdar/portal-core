@@ -306,8 +306,8 @@ import CompanyPicker from '../../components/CompanyPicker.astro';
 
   async function saveProforma() {
     const payload = buildProformaPayload();
-    if ('error' in payload) {
-      toast.error(payload.error);
+    if (!('proInfo' in payload) || !payload.proInfo) {
+      toast.error(payload.error || 'Proforma bilgisi hazırlanamadı.');
       return;
     }
 

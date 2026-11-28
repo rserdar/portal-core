@@ -674,7 +674,7 @@ const quickActions = [
       const lastSyncLabel = document.getElementById("last-sync-label");
       const btnSync = document.getElementById(
         "btn-bulk-sync",
-      );
+      ) as HTMLButtonElement | null;
       const syncLabel = document.getElementById("sync-label");
       const syncIcon = document.getElementById("sync-icon");
 
@@ -689,7 +689,7 @@ const quickActions = [
     // Nanostore Subscriptions
     const unsubCompanies = $companies.subscribe((val) => {
       if (statCompanies) countUp(statCompanies, val.length);
-      renderActivity(val);
+      renderActivity([...val]);
     });
 
       const statCertificatesTotal = document.getElementById("stat-certificates-total");
@@ -715,7 +715,7 @@ const quickActions = [
 
       // Charts
       if (charts.consultants) {
-          const list = Object.entries(charts.consultants).map(([name, count]) => ({ name, count }));
+          const list = Object.entries(charts.consultants).map(([name, count]) => ({ name, count: Number(count) }));
           renderConsultantChartFromStats(list);
       }
       

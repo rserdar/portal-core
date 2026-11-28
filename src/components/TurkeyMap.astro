@@ -216,7 +216,7 @@ import turkeySvg from '../assets/images/turkey.svg?raw';
   let cityStats = new Map();
   let selectedCityKey = '';
 
-  const DISPLAY_NAMES = {
+  const DISPLAY_NAMES: Record<string, string> = {
     'ADIYAMAN': 'Adıyaman', 'AFYONKARAHISAR': 'Afyonkarahisar', 'AGRI': 'Ağrı', 'AKSARAY': 'Aksaray', 'AMASYA': 'Amasya',
     'ANKARA': 'Ankara', 'ANTALYA': 'Antalya', 'ARDAHAN': 'Ardahan', 'ARTVIN': 'Artvin', 'AYDIN': 'Aydın',
     'BALIKESIR': 'Balıkesir', 'BARTIN': 'Bartın', 'BATMAN': 'Batman', 'BAYBURT': 'Bayburt', 'BILECIK': 'Bilecik',
@@ -235,20 +235,25 @@ import turkeySvg from '../assets/images/turkey.svg?raw';
     'USAK': 'Uşak', 'VAN': 'Van', 'YALOVA': 'Yalova', 'YOZGAT': 'Yozgat', 'ZONGULDAK': 'Zonguldak'
   };
 
-  function displayCityName(cityKey) {
+  function displayCityName(cityKey: string) {
     return DISPLAY_NAMES[cityKey] || cityKey;
   }
 
-  function canonicalCityName(name) {
+  function canonicalCityName(name?: string) {
     const normalized = String(name || '').trim().toLocaleUpperCase('tr-TR')
       .replace(/İ/g, 'I').replace(/Ğ/g, 'G').replace(/Ü/g, 'U').replace(/Ş/g, 'S').replace(/Ö/g, 'O').replace(/Ç/g, 'C')
       .replace(/[^A-Z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
     return DISPLAY_NAMES[normalized] ? normalized : '';
   }
 
-  function openCitySearch(cityName) {
+  function openCitySearch(cityName: string) {
     if (!cityName) return;
     window.location.href = `/search?q=${encodeURIComponent('@ ' + cityName)}`;
+  }
+
+  function setText(id: string, value: string) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
   }
 
   function getSortedCities() {
@@ -285,9 +290,9 @@ import turkeySvg from '../assets/images/turkey.svg?raw';
       const el = document.getElementById(id);
       if (el) {
         el.innerHTML = markup;
-        el.querySelectorAll('.map-top-city-btn').forEach(btn => {
+        el.querySelectorAll<HTMLButtonElement>('.map-top-city-btn').forEach(btn => {
           btn.onclick = () => {
-            const stat = cityStats.get(btn.dataset.cityKey);
+            const stat = cityStats.get(btn.dataset.cityKey || '');
             if (stat) showCity(stat.name, stat.code);
           };
         });
@@ -304,7 +309,7 @@ import turkeySvg from '../assets/images/turkey.svg?raw';
     const counts = Array.from(cityStats.values()).map(s => s.companyCount).filter(c => c > 0);
     const maxCount = counts.length > 0 ? Math.max(...counts) : 1;
 
-    document.querySelectorAll('#turkey-map-dashboard .turkey g').forEach(group => {
+    document.querySelectorAll<SVGGElement>('#turkey-map-dashboard .turkey g').forEach(group => {
       const cityKey = canonicalCityName(group.dataset.cityName);
       const stat = cityStats.get(cityKey);
       const path = group.querySelector('path');
@@ -322,7 +327,8 @@ import turkeySvg from '../assets/images/turkey.svg?raw';
     });
   }
 
-  function showCity(cityName, cityCode) {
+  function showCity(cityName?: string, cityCode?: string) {
+    if (!cityName) return;
     const cityKey = canonicalCityName(cityName);
     const stat = cityStats.get(cityKey);
     if (!stat) return;
@@ -332,12 +338,12 @@ import turkeySvg from '../assets/images/turkey.svg?raw';
     document.getElementById('city-panel-empty')?.classList.add('hidden');
     document.getElementById('city-panel-content')?.classList.remove('hidden');
 
-    document.getElementById('city-details-name').textContent = displayCityName(stat.key);
-    document.getElementById('city-details-plate').textContent = stat.code || '--';
-    document.getElementById('city-stat-companies').textContent = String(stat.companyCount);
-    document.getElementById('city-stat-active-certs').textContent = String(stat.activeCerts);
-    document.getElementById('city-stat-pending-certs').textContent = String(stat.pendingThisMonth);
-    document.getElementById('city-stat-consultants').textContent = stat.consultants.length > 0 ? stat.consultants.join(', ') : 'Atanmamış';
+    setText('city-details-name', displayCityName(stat.key));
+    setText('city-details-plate', stat.code || '--');
+    setText('city-stat-companies', String(stat.companyCount));
+    setText('city-stat-active-certs', String(stat.activeCerts));
+    setText('city-stat-pending-certs', String(stat.pendingThisMonth));
+    setText('city-stat-consultants', stat.consultants.length > 0 ? stat.consultants.join(', ') : 'Atanmamış');
 
     document.querySelectorAll('#turkey-map-dashboard .turkey path').forEach(p => p.classList.remove('map-active'));
     const activePath = document.querySelector(`#turkey-map-dashboard .turkey g[data-city-name="${cityName}"] path`);
@@ -363,14 +369,14 @@ import turkeySvg from '../assets/images/turkey.svg?raw';
   const tooltip = document.getElementById('map-tooltip');
   const mapWrapper = document.getElementById('turkey-map-wrapper');
 
-  document.querySelectorAll('#turkey-map-dashboard .turkey g').forEach(group => {
-    group.addEventListener('mouseenter', (e) => {
+  document.querySelectorAll<SVGGElement>('#turkey-map-dashboard .turkey g').forEach(group => {
+    group.addEventListener('mouseenter', () => {
       if (!tooltip || !group.dataset.cityName) return;
       tooltip.textContent = group.dataset.cityName;
       tooltip.classList.remove('hidden');
       tooltip.style.opacity = '1';
     });
-    group.addEventListener('mousemove', (e) => {
+    group.addEventListener('mousemove', (e: MouseEvent) => {
       if (!tooltip || !mapWrapper) return;
       const rect = mapWrapper.getBoundingClientRect();
       tooltip.style.left = `${e.clientX - rect.left}px`;

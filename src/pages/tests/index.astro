@@ -61,12 +61,12 @@ import FilterBar from "../../components/FilterBar.astro";
 
     const setTableState = (state: "loading" | "empty" | "ready") => {
       if (state === "loading") {
-        tableLoader.classList.remove("hidden");
+        tableLoader?.classList.remove("hidden");
         emptyState?.classList.add("hidden");
         return;
       }
 
-      tableLoader.classList.add("hidden");
+      tableLoader?.classList.add("hidden");
       emptyState?.classList.toggle("hidden", state !== "empty");
     };
 

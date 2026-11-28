@@ -553,7 +553,7 @@ import { CONFIG } from '../../lib/config';
     const nick = nickInput?.value?.trim() || '';
     if (!nick) {
       toast.error('Firma kısa adı (Klasör adı) gereklidir.');
-      closeDrivePicker();
+      (window as any).closeDrivePicker();
       return;
     }
 
@@ -607,15 +607,16 @@ import { CONFIG } from '../../lib/config';
     const modal = document.getElementById('drive-picker-modal')!;
     modal.classList.remove('flex');
     modal.classList.add('hidden');
-    pickerTargetId = null;
+    (window as any).pickerTargetId = null;
   };
 
   (window as any).selectDriveFile = (fileId: string) => {
+    const pickerTargetId: string | null = (window as any).pickerTargetId;
     if (pickerTargetId) {
       setVal(pickerTargetId, fileId);
       toast.success('Dosya seçildi.');
     }
-    closeDrivePicker();
+    (window as any).closeDrivePicker();
   };
 
   async function handleFileUpload(inputId: string, targetId: string, uploadBtnId: string) {

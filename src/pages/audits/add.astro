@@ -635,7 +635,7 @@ import CompanyPicker from '../../components/CompanyPicker.astro';
             const startStr = stg === 1 ? (a.a1Baslav2 || a.a1_baslangic || a.a1Basla || a[9]) : (a.a2Baslav2 || a.a2_baslangic || a.a2Basla || a[15]);
             const endStr = stg === 1 ? (a.a1Bitisv2 || a.a1_bitis || a.a1Bitis || a[10]) : (a.a2Bitisv2 || a.a2_bitis || a.a2Bitis || a[16]);
             const s = parse(startStr); const e = parse(endStr) || s;
-            if (!s) return;
+            if (!s || !e) return;
             const rangeStart = s > monthStart ? s : monthStart;
             const rangeEnd = e < monthEnd ? e : monthEnd;
             if (rangeStart > rangeEnd) return;
