@@ -38,6 +38,13 @@ pnpm-debug.log*
 src/tenant/medicert/
 src/assets/images/Medicert-Logo-sm.webp
 wrangler.*.toml
+public/apple-touch-icon-180x180.png
+public/favicon.ico
+public/favicon.svg
+public/maskable-icon-512x512.png
+public/pwa-192x192.png
+public/pwa-512x512.png
+public/pwa-64x64.png
 # Add one line per tenant as they are created (e.g. src/tenant/firma2/)
 
 # Auto-generated at build time by scripts/generate-email-registry.js
